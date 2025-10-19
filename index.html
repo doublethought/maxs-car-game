@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Max's Car Guessing Game</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <audio id="background-music" loop>
+        <source src="audio/letitbe.mp3" type="audio/mp3">
+    </audio>
+    <audio id="correct-sound" preload="auto">
+        <source src="audio/correct.mp3" type="audio/mp3">
+    </audio>
+    <audio id="incorrect-sound" preload="auto">
+        <source src="audio/incorrect.mp3" type="audio/mp3">
+    </audio>
+    <audio id="powerup-sound" preload="auto">
+        <source src="audio/powerup.mp3" type="audio/mp3">
+    </audio>
+    <audio id="achievement-sound" preload="auto">
+        <source src="audio/achievement.mp3" type="audio/mp3">
+    </audio>
+    <button id="audio-control" class="audio-button" aria-label="Toggle sound">
+        <div class="speaker">
+            <div class="speaker-cone"></div>
+            <div class="sound-wave"></div>
+        </div>
+    </button>
+    <div id="game-container">
+        <div id="start-screen">
+            <div id="start-image">
+                <h1 class="game-title">MAX'S CAR GAME</h1>
+                <p class="game-subtitle">Test your knowledge of car brands!</p>
+                <div class="game-owner">Let's Play!</div>
+            </div>
+            <button id="start-button">Start Now</button>
+        </div>
+        
+        <div id="game-screen" style="display: none;">
+            <!-- Difficulty Selector -->
+            <div class="difficulty-selector">
+                <button class="difficulty-button active" data-difficulty="easy">EASY</button>
+                <button class="difficulty-button" data-difficulty="medium">MEDIUM</button>
+                <button class="difficulty-button" data-difficulty="hard">HARD</button>
+            </div>
+            
+            <!-- Streak Indicator -->
+            <div class="streak-indicator" style="display: none;">
+                <span id="streak-count">0</span> STREAK
+            </div>
+            
+            <!-- Timer Display -->
+            <div class="timer-display" style="display: none;">
+                <span id="timer-text">30</span>s
+            </div>
+            
+            <div id="progress-bar"></div>
+            <span id="score-display">Score: 0</span>
+            <img id="car-logo" src="" alt="Car Logo">
+            <div id="options">
+                <button class="option-button" onclick="checkAnswer(0)"></button>
+                <button class="option-button" onclick="checkAnswer(1)"></button>
+                <button class="option-button" onclick="checkAnswer(2)"></button>
+            </div>
+            <div id="feedback"></div>
+            
+            <!-- Power-up Container -->
+            <div class="power-up-container">
+                <button class="power-up-button" id="hint-powerup" title="Get a hint">💡</button>
+                <button class="power-up-button" id="time-powerup" title="Add extra time">⏰</button>
+                <button class="power-up-button" id="multiplier-powerup" title="Score multiplier">⭐</button>
+            </div>
+        </div>
+        <div id="end-screen" style="display: none;">
+            <h2>Game Over</h2>
+            <p id="final-score"></p>
+            <div id="stats-display">
+                <div class="stat-item">
+                    <span class="stat-label">Final Score:</span>
+                    <span id="final-score-stat">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Best Streak:</span>
+                    <span id="best-streak-stat">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Accuracy:</span>
+                    <span id="accuracy-stat">0%</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Difficulty:</span>
+                    <span id="difficulty-stat">Easy</span>
+                </div>
+            </div>
+            <div id="congrats-message" style="display: none;">
+                <img id="congrats-image" src="logos/congrats.jpeg" alt="Congratulations">
+                <p>Well done Max!</p>
+            </div>
+            <div class="game-mode-selector">
+                <button class="mode-button active" data-mode="normal">Normal Mode</button>
+                <button class="mode-button" data-mode="timed">Timed Challenge</button>
+            </div>
+            <button id="restart-button" onclick="startGame()">Play Again</button>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

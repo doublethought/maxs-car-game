@@ -41,19 +41,12 @@ let gameState = {
     currentQuestion: 0,
     score: 0,
     streak: 0,
-    difficulty: 'easy',
     totalQuestions: 10,
     usedLogos: [],
     timeLeft: 30,
     timer: null,
-    powerUps: {
-        hints: 3,
-        timeBoosts: 2,
-        multipliers: 1
-    },
     achievements: [],
     gameMode: 'normal', // 'normal' or 'timed'
-    multiplier: 1,
     isGameActive: false
 };
 
@@ -62,7 +55,6 @@ const audioElements = {
     background: document.getElementById('background-music'),
     correct: document.getElementById('correct-sound'),
     incorrect: document.getElementById('incorrect-sound'),
-    powerup: document.getElementById('powerup-sound'),
     achievement: document.getElementById('achievement-sound')
 };
 
@@ -88,29 +80,7 @@ audioButton.setAttribute('data-muted', 'true');
 audioButton.addEventListener('click', toggleAudio);
 
 // Difficulty System
-function setDifficulty(difficulty) {
-    gameState.difficulty = difficulty;
-    document.querySelectorAll('.difficulty-button').forEach(btn => {
-        btn.classList.remove('active');
-    });
-    document.querySelector(`[data-difficulty="${difficulty}"]`).classList.add('active');
-    
-    // Adjust game parameters based on difficulty
-    switch(difficulty) {
-        case 'easy':
-            gameState.totalQuestions = 8;
-            gameState.timeLeft = 45;
-            break;
-        case 'medium':
-            gameState.totalQuestions = 10;
-            gameState.timeLeft = 30;
-            break;
-        case 'hard':
-            gameState.totalQuestions = 15;
-            gameState.timeLeft = 20;
-            break;
-    }
-}
+
 
 // Achievement System
 const achievements = [
@@ -126,10 +96,10 @@ const achievements = [
 function checkAchievements() {
     achievements.forEach(achievement => {
         if (achievement.unlocked) return;
-        
+
         let shouldUnlock = false;
-        
-        switch(achievement.id) {
+
+        switch (achievement.id) {
             case 'first_correct':
                 shouldUnlock = gameState.score > 0;
                 break;
@@ -140,23 +110,18 @@ function checkAchievements() {
                 shouldUnlock = gameState.streak >= 10;
                 break;
             case 'perfect_game':
-                shouldUnlock = gameState.currentQuestion === gameState.totalQuestions && 
-                              gameState.score === gameState.totalQuestions * 10 * gameState.multiplier;
+                shouldUnlock = gameState.currentQuestion === gameState.totalQuestions &&
+                    gameState.score === gameState.totalQuestions * 10 * gameState.multiplier;
                 break;
             case 'speed_demon':
                 // This would need timing tracking - simplified for now
                 shouldUnlock = gameState.streak >= 5;
                 break;
-            case 'power_user':
-                shouldUnlock = gameState.powerUps.hints === 0 && 
-                              gameState.powerUps.timeBoosts === 0 && 
-                              gameState.powerUps.multipliers === 0;
-                break;
             case 'car_expert':
                 shouldUnlock = gameState.usedLogos.length >= 50;
                 break;
         }
-        
+
         if (shouldUnlock) {
             unlockAchievement(achievement);
         }
@@ -178,9 +143,9 @@ function showAchievementNotification(achievement) {
         <div><strong>${achievement.name}</strong></div>
         <div>${achievement.description}</div>
     `;
-    
+
     document.body.appendChild(notification);
-    
+
     setTimeout(() => {
         notification.remove();
     }, 4000);
@@ -189,7 +154,7 @@ function showAchievementNotification(achievement) {
 // Sound System
 function playSound(soundType) {
     if (isMuted) return;
-    
+
     const audio = audioElements[soundType];
     if (audio) {
         audio.currentTime = 0;
@@ -208,9 +173,9 @@ function createParticles(x, y, color = '#FFD700') {
         particle.style.top = y + 'px';
         particle.style.background = color;
         particle.style.animationDelay = (i * 0.1) + 's';
-        
+
         document.body.appendChild(particle);
-        
+
         setTimeout(() => {
             particle.remove();
         }, 1000);
@@ -220,15 +185,15 @@ function createParticles(x, y, color = '#FFD700') {
 // Timer System
 function startTimer() {
     if (gameState.gameMode !== 'timed') return;
-    
+
     gameState.timer = setInterval(() => {
         gameState.timeLeft--;
         updateTimerDisplay();
-        
+
         if (gameState.timeLeft <= 5) {
             document.getElementById('timer-text').parentElement.classList.add('warning');
         }
-        
+
         if (gameState.timeLeft <= 0) {
             endGame();
         }
@@ -242,68 +207,7 @@ function updateTimerDisplay() {
     }
 }
 
-function addTime(seconds) {
-    gameState.timeLeft += seconds;
-    updateTimerDisplay();
-    playSound('powerup');
-}
 
-// Power-up System
-function usePowerUp(type) {
-    if (!gameState.isGameActive) return;
-    
-    switch(type) {
-        case 'hint':
-            if (gameState.powerUps.hints > 0) {
-                gameState.powerUps.hints--;
-                showHint();
-                playSound('powerup');
-            }
-            break;
-        case 'time':
-            if (gameState.powerUps.timeBoosts > 0) {
-                gameState.powerUps.timeBoosts--;
-                addTime(15);
-            }
-            break;
-        case 'multiplier':
-            if (gameState.powerUps.multipliers > 0) {
-                gameState.powerUps.multipliers--;
-                gameState.multiplier = 2;
-                playSound('powerup');
-                showMultiplierEffect();
-            }
-            break;
-    }
-    updatePowerUpButtons();
-}
-
-function showHint() {
-    const options = document.querySelectorAll('.option-button');
-    const correctButton = Array.from(options).find(btn => 
-        btn.textContent === getCurrentCorrectAnswer()
-    );
-    
-    if (correctButton) {
-        correctButton.style.background = 'linear-gradient(45deg, #FFD700, #FFA500)';
-        correctButton.style.animation = 'glow 1s ease-in-out infinite';
-    }
-}
-
-function showMultiplierEffect() {
-    const scoreDisplay = document.getElementById('score-display');
-    scoreDisplay.style.animation = 'glow 1s ease-in-out infinite';
-    
-    setTimeout(() => {
-        scoreDisplay.style.animation = 'pulse 1s infinite';
-    }, 3000);
-}
-
-function updatePowerUpButtons() {
-    document.getElementById('hint-powerup').disabled = gameState.powerUps.hints === 0;
-    document.getElementById('time-powerup').disabled = gameState.powerUps.timeBoosts === 0;
-    document.getElementById('multiplier-powerup').disabled = gameState.powerUps.multipliers === 0;
-}
 
 // Game Functions
 function startGame() {
@@ -311,32 +215,24 @@ function startGame() {
         currentQuestion: 0,
         score: 0,
         streak: 0,
-        difficulty: gameState.difficulty,
-        totalQuestions: gameState.totalQuestions,
+        totalQuestions: 10,
         usedLogos: [],
-        timeLeft: gameState.timeLeft,
+        timeLeft: 30,
         timer: null,
-        powerUps: {
-            hints: 3,
-            timeBoosts: 2,
-            multipliers: 1
-        },
         achievements: [...gameState.achievements],
         gameMode: gameState.gameMode,
-        multiplier: 1,
         isGameActive: true
     };
-    
+
     document.getElementById('start-screen').style.display = 'none';
     document.getElementById('game-screen').style.display = 'flex';
     document.getElementById('end-screen').style.display = 'none';
-    
+
     updateScoreDisplay();
     updateStreakDisplay();
-    updatePowerUpButtons();
     loadQuestion();
     updateProgressBar();
-    
+
     if (gameState.gameMode === 'timed') {
         startTimer();
     }
@@ -357,19 +253,19 @@ function loadQuestion() {
     gameState.usedLogos.push(selectedBrand.logo);
 
     // Get incorrect options based on difficulty
-    const numOptions = gameState.difficulty === 'easy' ? 2 : 3;
+    const numOptions = 3;
     const options = [];
     const shuffledBrands = shuffleArray([...carBrands]);
-    
+
     for (let brand of shuffledBrands) {
         if (brand.logo !== selectedBrand.logo && options.length < numOptions - 1) {
             options.push(brand);
         }
     }
-    
+
     // Add the correct answer
     options.push(selectedBrand);
-    
+
     // Shuffle the options array
     const shuffledOptions = shuffleArray(options);
 
@@ -392,36 +288,34 @@ function loadQuestion() {
 
 function checkAnswer(isCorrect) {
     if (!gameState.isGameActive) return;
-    
+
     const clickedButton = event.target;
-    
+
     if (isCorrect) {
         const baseScore = 10;
         const streakBonus = Math.floor(gameState.streak / 3) * 5;
-        const difficultyMultiplier = gameState.difficulty === 'hard' ? 1.5 : 
-                                   gameState.difficulty === 'medium' ? 1.2 : 1;
-        
-        gameState.score += Math.floor((baseScore + streakBonus) * gameState.multiplier * difficultyMultiplier);
+
+        gameState.score += (baseScore + streakBonus);
         gameState.streak++;
-        
+
         clickedButton.classList.add('correct-answer');
         showFeedback('CORRECT!', true);
         playSound('correct');
-        createParticles(clickedButton.offsetLeft + clickedButton.offsetWidth/2, 
-                       clickedButton.offsetTop + clickedButton.offsetHeight/2, '#00c853');
-        
+        createParticles(clickedButton.offsetLeft + clickedButton.offsetWidth / 2,
+            clickedButton.offsetTop + clickedButton.offsetHeight / 2, '#00c853');
+
         // Show car fact
         setTimeout(() => {
             showCarFact();
         }, 1000);
-        
+
     } else {
         gameState.streak = 0;
         clickedButton.classList.add('incorrect-answer');
         showFeedback('INCORRECT', false);
         playSound('incorrect');
-        createParticles(clickedButton.offsetLeft + clickedButton.offsetWidth/2, 
-                       clickedButton.offsetTop + clickedButton.offsetHeight/2, '#ff1744');
+        createParticles(clickedButton.offsetLeft + clickedButton.offsetWidth / 2,
+            clickedButton.offsetTop + clickedButton.offsetHeight / 2, '#ff1744');
     }
 
     gameState.currentQuestion++;
@@ -436,25 +330,25 @@ function checkAnswer(isCorrect) {
 }
 
 function showCarFact() {
-    const currentBrand = carBrands.find(brand => 
+    const currentBrand = carBrands.find(brand =>
         gameState.usedLogos[gameState.usedLogos.length - 1] === brand.logo
     );
-    
+
     if (currentBrand && currentBrand.fact) {
         const factElement = document.createElement('div');
         factElement.className = 'car-fact';
         factElement.textContent = currentBrand.fact;
-        
+
         document.body.appendChild(factElement);
-        
+
         setTimeout(() => {
             factElement.remove();
-        }, 4000);
+        }, 8000);
     }
 }
 
 function getCurrentCorrectAnswer() {
-    const currentBrand = carBrands.find(brand => 
+    const currentBrand = carBrands.find(brand =>
         gameState.usedLogos[gameState.usedLogos.length - 1] === brand.logo
     );
     return currentBrand ? currentBrand.name : '';
@@ -465,7 +359,7 @@ function showFeedback(message, isCorrect) {
     feedbackElement.textContent = message;
     feedbackElement.className = isCorrect ? 'flash-green' : 'flash-red';
     feedbackElement.style.display = 'block';
-    
+
     setTimeout(() => {
         feedbackElement.style.display = 'none';
     }, 1500);
@@ -473,11 +367,11 @@ function showFeedback(message, isCorrect) {
 
 function endGame() {
     gameState.isGameActive = false;
-    
+
     if (gameState.timer) {
         clearInterval(gameState.timer);
     }
-    
+
     document.getElementById('game-screen').style.display = 'none';
     document.getElementById('end-screen').style.display = 'block';
     document.getElementById('final-score').textContent = `Your final score is ${gameState.score}`;
@@ -486,9 +380,8 @@ function endGame() {
     updateStatsDisplay();
 
     const congratsMessage = document.getElementById('congrats-message');
-    const scoreThreshold = gameState.difficulty === 'easy' ? 60 : 
-                          gameState.difficulty === 'medium' ? 70 : 80;
-    
+    const scoreThreshold = 70;
+
     if (gameState.score > scoreThreshold) {
         congratsMessage.style.display = 'flex';
         createConfetti();
@@ -498,14 +391,12 @@ function endGame() {
 }
 
 function updateStatsDisplay() {
-    const accuracy = gameState.currentQuestion > 0 ? 
+    const accuracy = gameState.currentQuestion > 0 ?
         Math.round((gameState.score / (gameState.currentQuestion * 10)) * 100) : 0;
-    
+
     document.getElementById('final-score-stat').textContent = gameState.score;
     document.getElementById('best-streak-stat').textContent = gameState.streak;
     document.getElementById('accuracy-stat').textContent = accuracy + '%';
-    document.getElementById('difficulty-stat').textContent = 
-        gameState.difficulty.charAt(0).toUpperCase() + gameState.difficulty.slice(1);
 }
 
 function createConfetti() {
@@ -515,7 +406,7 @@ function createConfetti() {
         confetti.style.left = Math.random() * 100 + '%';
         confetti.style.animationDelay = Math.random() * 3 + 's';
         document.body.appendChild(confetti);
-        
+
         setTimeout(() => {
             confetti.remove();
         }, 3000);
@@ -532,14 +423,14 @@ function updateScoreDisplay() {
 }
 
 function updateStreakDisplay() {
-    const streakElement = document.querySelector('.streak-indicator');
-    const streakCount = document.getElementById('streak-count');
-    
-    if (gameState.streak > 0) {
-        streakElement.style.display = 'block';
-        streakCount.textContent = gameState.streak;
-    } else {
-        streakElement.style.display = 'none';
+    const streakDisplay = document.getElementById('streak-display');
+    if (streakDisplay) {
+        streakDisplay.textContent = `STREAK: ${gameState.streak}`;
+        if (gameState.streak > 2) {
+            streakDisplay.classList.add('high-streak');
+        } else {
+            streakDisplay.classList.remove('high-streak');
+        }
     }
 }
 
@@ -561,17 +452,9 @@ document.getElementById('start-button').addEventListener('click', () => {
     }
 });
 
-// Difficulty buttons
-document.querySelectorAll('.difficulty-button').forEach(button => {
-    button.addEventListener('click', () => {
-        setDifficulty(button.dataset.difficulty);
-    });
-});
 
-// Power-up buttons
-document.getElementById('hint-powerup').addEventListener('click', () => usePowerUp('hint'));
-document.getElementById('time-powerup').addEventListener('click', () => usePowerUp('time'));
-document.getElementById('multiplier-powerup').addEventListener('click', () => usePowerUp('multiplier'));
+
+
 
 // Game mode functionality
 function setGameMode(mode) {
@@ -580,7 +463,7 @@ function setGameMode(mode) {
         btn.classList.remove('active');
     });
     document.querySelector(`[data-mode="${mode}"]`).classList.add('active');
-    
+
     // Show/hide timer based on mode
     const timerDisplay = document.querySelector('.timer-display');
     if (mode === 'timed') {
@@ -598,5 +481,4 @@ document.querySelectorAll('.mode-button').forEach(button => {
 });
 
 // Initialize game
-setDifficulty('easy');
 setGameMode('normal');

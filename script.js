@@ -40,6 +40,7 @@ const carBrands = [
 let gameState = {
     currentQuestion: 0,
     score: 0,
+    correctAnswers: 0,
     streak: 0,
     totalQuestions: 10,
     usedLogos: [],
@@ -214,6 +215,7 @@ function startGame() {
     gameState = {
         currentQuestion: 0,
         score: 0,
+        correctAnswers: 0,
         streak: 0,
         totalQuestions: 10,
         usedLogos: [],
@@ -296,6 +298,7 @@ function checkAnswer(isCorrect) {
         const streakBonus = Math.floor(gameState.streak / 3) * 5;
 
         gameState.score += (baseScore + streakBonus);
+        gameState.correctAnswers++;
         gameState.streak++;
 
         clickedButton.classList.add('correct-answer');
@@ -392,7 +395,7 @@ function endGame() {
 
 function updateStatsDisplay() {
     const accuracy = gameState.currentQuestion > 0 ?
-        Math.round((gameState.score / (gameState.currentQuestion * 10)) * 100) : 0;
+        Math.round((gameState.correctAnswers / gameState.currentQuestion) * 100) : 0;
 
     document.getElementById('final-score-stat').textContent = gameState.score;
     document.getElementById('best-streak-stat').textContent = gameState.streak;
